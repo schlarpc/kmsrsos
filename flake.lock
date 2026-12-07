@@ -80,7 +80,8 @@
         "nix-direnv": "nix-direnv",
         "nixpkgs": "nixpkgs",
         "rust-overlay": "rust-overlay",
-        "systems": "systems"
+        "systems": "systems",
+        "xwin-src": "xwin-src"
       }
     },
     "rust-overlay": {
@@ -136,6 +137,23 @@
       "original": {
         "owner": "numtide",
         "repo": "treefmt-nix",
+        "type": "github"
+      }
+    },
+    "xwin-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1786545802,
+        "narHash": "sha256-kUbRHrM88x3ezy0+GIpbGQfEROn16dSwPtobjdYauRM=",
+        "owner": "Jake-Shadle",
+        "repo": "xwin",
+        "rev": "251c324d7e662c384100c1adf9bd2c3364348966",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Jake-Shadle",
+        "ref": "0.10.0",
+        "repo": "xwin",
         "type": "github"
       }
     }
