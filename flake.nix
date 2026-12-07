@@ -19,9 +19,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-
-
-
+    # Source for the `xwin` built in `xwinFor`; nixpkgs still carries 0.7.0,
+    # which cannot read the current MSVC manifest. Pinned by flake.lock like
+    # every other input (PKG-006, #243).
+    xwin-src = {
+      url = "github:Jake-Shadle/xwin/0.10.0";
+      flake = false;
+    };
   };
 
   outputs =
@@ -31,6 +35,7 @@
     , rust-overlay
     , crane
     , nix-direnv
+    , xwin-src
     , ...
     }:
     let
@@ -195,13 +200,33 @@
       # and two chances to update one of them. `xwin` fetches the same manifest
       # either way; only the import libraries differ, and they land in
       # per-architecture directories.
+      #
+      # `xwin` itself is built here rather than taken from nixpkgs, which
+      # carries 0.7.0. On 2026-12-07 Microsoft republished SDK 10.0.26100
+      # (as 10.0.26100.18) with `/` where its payload paths had `\`, and
+      # 0.7.0 matches the backslash spelling exactly, so it reports "unable
+      # to find x86_64 headers" for an SDK that is plainly in the manifest.
+      # 0.10.0 matches either separator (upstream PR#179). Drop this in
+      # favour of `pkgs.xwin` once nixpkgs reaches 0.10.
+      xwinFor = system:
+        let pkgs = pkgsFor system;
+        in pkgs.rustPlatform.buildRustPackage {
+          pname = "xwin";
+          version = "0.10.0";
+          src = xwin-src;
+          cargoHash = "sha256-34v/YDT0Juwjv8EbwsOsmbp/Q89Z4c+BYxcA60X7Q3A=";
+          # The upstream tests download from Microsoft.
+          doCheck = false;
+          meta.mainProgram = "xwin";
+        };
+
       xwinSdkFor = system:
         let pkgs = pkgsFor system;
         in pkgs.stdenvNoCC.mkDerivation {
           pname = "xwin-msvc-sdk";
           version = "crt-14.44.17.14-sdk-10.0.26100";
 
-          nativeBuildInputs = [ pkgs.xwin pkgs.cacert ];
+          nativeBuildInputs = [ (xwinFor system) pkgs.cacert ];
 
           dontUnpack = true;
           dontFixup = true;
@@ -221,7 +246,7 @@
 
           outputHashMode = "recursive";
           outputHashAlgo = "sha256";
-          outputHash = "sha256-22dqk0tKSbC4bnfsnhhsG0aEJfUHb3JJNL3TnZGFVa0=";
+          outputHash = "sha256-F8eds1mCWRdoqwUSb8ykAe8M7mMuOhihv3xr8+Vmhyw=";
         };
 
       windowsArgsFor = { system, arch }:
