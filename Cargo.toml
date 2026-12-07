@@ -184,7 +184,7 @@ flate2 = { version = "=1.1.9" }
 tar = { version = "=0.4.46" }
 ureq = { version = "=3.4.0" }
 cab = { version = "=0.6.0" }
-serde_json = { version = "=1.0.151" }
+serde_json = { version = "=1.0.157" }
 
 # Workspace lint policy (ARCH-008, #8; SEC-001, #193).
 #
